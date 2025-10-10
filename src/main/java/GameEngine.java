@@ -5,6 +5,8 @@ public class GameEngine {
     private int attempts;
     private boolean gameWon;
     private boolean userQuit;
+    private boolean hintsEnabled;
+
 
     public GameEngine(int min, int max) {
         this.min = min;
@@ -12,6 +14,8 @@ public class GameEngine {
         this.attempts = 0;
         this.gameWon = false;
         this.userQuit = false;
+        this.hintsEnabled = true;
+
         reset();
     }
 
@@ -27,11 +31,25 @@ public class GameEngine {
         if (guess == target) {
             gameWon = true;
             return new GuessResult(true, "Correct! You guessed it in " + attempts + " attempts.", attempts);
-        } else if (guess < target) {
-            return new GuessResult(false, "Too low! Try a higher number.", attempts);
+
+        } 
+        // get hint logic
+        String hint = getHint(guess);
+        GuessResult result;
+        // we build a result using the existing code just storing in result
+        if (guess < target) {
+            result = new GuessResult(false, "Too low! Try a higher number.", attempts);
         } else {
-            return new GuessResult(false, "Too high! Try a lower number.", attempts);
+           result = new GuessResult(false, "Too high! Try a lower number.", attempts);
+
+        } 
+        // add hint feature and ensures its over 3rd attempt and enabled
+        if (hintsEnabled && attempts >= 3) {
+           
+            result.setHint(hint);
         }
+          
+        return result;
     }
 
     public void reset() {
@@ -59,6 +77,28 @@ public class GameEngine {
 
     public int getMax() {
         return max;
+    }
+
+    public boolean isHintsEnabled() {
+        return hintsEnabled;
+    }
+
+    public void setHintsEnabled(boolean enabled) {
+        this.hintsEnabled = enabled;
+    }
+
+    private String getHint(int guess) {
+        if (!hintsEnabled) {
+            return "";
+        }
+
+        int diff = Math.abs(target - guess);
+        if (attempts >= 3 && diff <= 10) {
+            return " HINT: You're very close!";
+        } else if (attempts >= 5 && diff <= 20) {
+            return " HINT: Getting warmer!";
+        }
+        return "";
     }
 
     // For testing purposes only
