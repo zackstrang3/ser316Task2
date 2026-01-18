@@ -1,4 +1,6 @@
 public class GameEngine {
+    private static final int MAX_ATTEMPTS = 10;
+
     private final int min;
     private final int max;
     private int target;
@@ -6,6 +8,7 @@ public class GameEngine {
     private boolean gameWon;
     private boolean userQuit;
     private boolean hintsEnabled;
+    private boolean gameOver;
 
 
     public GameEngine(int min, int max) {
@@ -14,6 +17,7 @@ public class GameEngine {
         this.attempts = 0;
         this.gameWon = false;
         this.userQuit = false;
+        this.gameOver = false;
         this.hintsEnabled = true;
 
         reset();
@@ -25,38 +29,45 @@ public class GameEngine {
             userQuit = true;
             return new GuessResult(false, "Exiting game...", attempts);
         }
-
+           // updates attempts
         attempts++;
-
+          // checks if attempt is correct
         if (guess == target) {
             gameWon = true;
             return new GuessResult(true, "Correct! You guessed it in " + attempts + " attempts.", attempts);
 
         } 
-        // get hint logic
-        String hint = getHint(guess);
+          // moved max attempts here
+        if (attempts >= MAX_ATTEMPTS) {
+            gameOver = true;
+            return new GuessResult(false, "Game Over! You've used all " + MAX_ATTEMPTS + " attempts. The number was " + target + ".", attempts);
+        } 
+        int remaining = MAX_ATTEMPTS - attempts;
         GuessResult result;
-        // we build a result using the existing code just storing in result
-        if (guess < target) {
+          // we build a result using the existing code just storing in result
+         if (guess < target) {
             result = new GuessResult(false, "Too low! Try a higher number.", attempts);
         } else {
-           result = new GuessResult(false, "Too high! Try a lower number.", attempts);
+            result = new GuessResult(false, "Too high! Try a lower number.", attempts);
+        }  
+          // updates remaining in GuessResult.java file
+            result.setRemainingAttempts(remaining);
 
-        } 
-        // add hint feature and ensures its over 3rd attempt and enabled
+          // add hint feature and ensures its over 3rd attempt and enabled
         if (hintsEnabled && attempts >= 3) {
            
-            result.setHint(hint);
+            result.setHint(getHint(guess));
         }
-          
-        return result;
-    }
+        
+             return result;
 
+    }
     public void reset() {
         target = Utils.randomInt(min, max);
         attempts = 0;
         gameWon = false;
         userQuit = false;
+        gameOver = false;
     }
 
     public boolean isGameWon() {
@@ -66,9 +77,16 @@ public class GameEngine {
     public boolean hasUserQuit() {
         return userQuit;
     }
+    public boolean isGameOver() {
+        return gameOver;
+    }
 
     public int getAttempts() {
         return attempts;
+    }
+
+    public int getMaxAttempts() {
+        return MAX_ATTEMPTS;
     }
 
     public int getMin() {
